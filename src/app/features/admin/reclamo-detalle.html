@@ -1,0 +1,137 @@
+﻿@if (reclamo(); as r) {
+  <div class="page">
+    <a routerLink="/panel/reclamos" class="volver"><mat-icon>arrow_back</mat-icon> Volver a reclamos</a>
+
+    <div class="page-header">
+      <div class="titulo">
+        <h1>{{ r.Numero }}</h1>
+        <app-estado-chip [nombre]="r.Estado.Nombre" />
+        @if (r.Vencido) { <app-estado-chip nombre="Vencido" [vencido]="true" /> }
+      </div>
+      @if (session.puedeGestionar()) {
+        <div class="actions">
+          @if (puedeEnProceso()) {
+            <button mat-stroked-button (click)="cambiarEstado(EstadoId.EnProceso)" [disabled]="guardando()">Pasar a "En proceso"</button>
+          }
+          @if (puedeCerrar()) {
+            <button mat-stroked-button (click)="cambiarEstado(EstadoId.Cerrado)" [disabled]="guardando()">Cerrar reclamo</button>
+          }
+          @if (puedeAnular()) {
+            <button mat-stroked-button color="warn" (click)="anulando.set(true)" [disabled]="guardando()">Anular</button>
+          }
+        </div>
+      }
+    </div>
+
+    @if (anulando()) {
+      <mat-card appearance="outlined" class="bloque">
+        <mat-card-content>
+          <mat-form-field appearance="outline">
+            <mat-label>Motivo de la anulación</mat-label>
+            <textarea matInput rows="2" [formControl]="motivo"></textarea>
+            <mat-error>El motivo es obligatorio</mat-error>
+          </mat-form-field>
+          <div class="actions">
+            <button mat-button (click)="anulando.set(false)">Cancelar</button>
+            <button mat-flat-button color="warn" (click)="confirmarAnulacion()" [disabled]="guardando()">Confirmar anulación</button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    }
+
+    <div class="columnas">
+      <div>
+        <mat-card appearance="outlined" class="bloque">
+          <mat-card-header><mat-card-title>Consumidor</mat-card-title></mat-card-header>
+          <mat-card-content class="dl">
+            <div><span>Nombre</span>{{ r.ConsumidorNombres }} {{ r.ConsumidorApellidos }}</div>
+            <div><span>Documento</span>{{ r.TipoDocumento }} {{ r.ConsumidorDocumento }}</div>
+            <div><span>Correo</span>{{ r.ConsumidorEmail }}</div>
+            <div><span>Teléfono</span>{{ r.ConsumidorTelefono || '—' }}</div>
+            <div class="full"><span>Domicilio</span>{{ r.ConsumidorDireccion }}
+              @if (r.Distrito || r.Provincia || r.Departamento) {
+                ({{ ubicacion(r) }})
+              }
+            </div>
+            @if (r.MenorEdad) {
+              <div class="full"><span>Padre, madre o apoderado</span>
+                {{ r.ApoderadoNombres }} — {{ r.ApoderadoTipoDocumento }} {{ r.ApoderadoDocumento }}
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined" class="bloque">
+          <mat-card-header><mat-card-title>Bien contratado y reclamo</mat-card-title></mat-card-header>
+          <mat-card-content class="dl">
+            <div><span>Tipo de reclamo</span>{{ r.TipoReclamo }}</div>
+            <div><span>Sucursal</span>{{ r.Sucursal }}</div>
+            <div><span>Tipo de bien</span>{{ r.TipoBien }}</div>
+            <div><span>Monto</span>
+              @if (r.Monto != null) { {{ r.MonedaSimbolo }} {{ r.Monto | number: '1.2-2' }} } @else { — }
+            </div>
+            <div class="full"><span>Descripción del bien</span>{{ r.BienDescripcion }}</div>
+            <div><span>Fecha del incidente</span>{{ r.FechaIncidente ? (r.FechaIncidente | date: 'dd/MM/yyyy') : '—' }}</div>
+            <div class="full"><span>Detalle</span><p class="texto">{{ r.Detalle }}</p></div>
+            <div class="full"><span>Pedido del consumidor</span><p class="texto">{{ r.Pedido }}</p></div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined" class="bloque">
+          <mat-card-header><mat-card-title>Respuestas</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @for (resp of r.Respuestas; track resp.Id) {
+              <div class="resp">
+                <span class="muted">{{ resp.Fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ resp.Usuario }}</span>
+                <p class="texto">{{ resp.Texto }}</p>
+              </div>
+            } @empty {
+              <p class="muted">Aún no se ha respondido este reclamo.</p>
+            }
+
+            @if (session.puedeGestionar() && puedeResponder()) {
+              <mat-form-field appearance="outline">
+                <mat-label>Nueva respuesta al consumidor</mat-label>
+                <textarea matInput rows="5" [formControl]="respuesta"></textarea>
+                <mat-hint>Se enviará por correo a {{ r.ConsumidorEmail }}</mat-hint>
+                <mat-error>Escribe una respuesta (mínimo 10 caracteres)</mat-error>
+              </mat-form-field>
+              <div class="actions">
+                <button mat-flat-button (click)="responder()" [disabled]="guardando()">Enviar respuesta</button>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <div>
+        <mat-card appearance="outlined" class="bloque">
+          <mat-card-header><mat-card-title>Seguimiento</mat-card-title></mat-card-header>
+          <mat-card-content class="dl">
+            <div class="full"><span>Código de seguimiento</span>{{ r.CodigoSeguimiento }}</div>
+            <div><span>Registrado</span>{{ r.FechaRegistro | date: 'dd/MM/yyyy HH:mm' }}</div>
+            <div><span>Fecha límite</span>{{ r.FechaLimite | date: 'dd/MM/yyyy' }}</div>
+            <div><span>Respondido</span>{{ r.FechaRespuesta ? (r.FechaRespuesta | date: 'dd/MM/yyyy HH:mm') : '—' }}</div>
+            <div><span>Cerrado</span>{{ r.FechaCierre ? (r.FechaCierre | date: 'dd/MM/yyyy HH:mm') : '—' }}</div>
+          </mat-card-content>
+        </mat-card>
+
+        <mat-card appearance="outlined" class="bloque">
+          <mat-card-header><mat-card-title>Historial</mat-card-title></mat-card-header>
+          <mat-card-content>
+            @for (h of r.Historial; track h.Id) {
+              <div class="hist">
+                <div>
+                  @if (h.EstadoAnterior) { <app-estado-chip [nombre]="h.EstadoAnterior.Nombre" /> → }
+                  <app-estado-chip [nombre]="h.EstadoNuevo.Nombre" />
+                </div>
+                <span class="muted">{{ h.Fecha | date: 'dd/MM/yyyy HH:mm' }} · {{ h.Usuario || 'Consumidor' }}</span>
+                @if (h.Comentario) { <p class="texto">{{ h.Comentario }}</p> }
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </div>
+  </div>
+}

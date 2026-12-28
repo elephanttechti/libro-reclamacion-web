@@ -1,0 +1,225 @@
+@use '@angular/material' as mat;
+
+:root {
+  --et-surface: #f2f4f7;
+  --et-surface-soft: #e9edf2;
+  --et-panel: #ffffff;
+  --et-border: #d9e1ea;
+  --et-border-strong: #bfccd9;
+  --et-text: #1f2933;
+  --et-text-muted: #5b6672;
+  --et-accent: #1f4e79;
+  --et-primary: #1756a9;
+  --et-primary-soft: #eaf2ff;
+  --et-success: #1b9e3e;
+}
+
+html {
+  height: 100%;
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$blue-palette,
+        theme-type: light,
+      ),
+      typography: Inter,
+      density: 0,
+    )
+  );
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background-color: #f6f8fb;
+  color: var(--et-text);
+  font: var(--mat-sys-body-medium);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+/* Controles Angular Material alineados con Negocio */
+.mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: var(--et-border-strong);
+  --mdc-outlined-text-field-hover-outline-color: #a7b5c4;
+  --mdc-outlined-text-field-focus-outline-color: var(--et-accent);
+  --mdc-outlined-text-field-container-shape: 12px;
+  width: 100%;
+}
+
+.mat-mdc-form-field .mat-mdc-text-field-wrapper {
+  background: #fbfcfe;
+}
+
+.mat-mdc-form-field .mat-mdc-input-element {
+  letter-spacing: 0;
+}
+
+.mat-mdc-checkbox .mdc-label {
+  color: var(--et-text-muted);
+  font-size: 0.92rem;
+}
+
+.mat-mdc-unelevated-button,
+.mat-mdc-raised-button {
+  border-radius: 10px !important;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.mat-mdc-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.1) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05) !important;
+}
+
+/* Estructura de pagina */
+.page {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 8px 0 40px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+
+  h1 {
+    margin: 0;
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #122236;
+    letter-spacing: -0.01em;
+  }
+}
+
+.grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+}
+
+.grid-2 {
+  display: grid;
+  gap: 0 16px;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+}
+
+.full {
+  grid-column: 1 / -1;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  margin-top: 8px;
+}
+
+.muted {
+  color: var(--et-text-muted);
+}
+
+/* Tablas con apariencia de Negocio */
+.table-wrap {
+  overflow-x: auto;
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  border-radius: 1rem;
+  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
+
+  table {
+    width: 100%;
+    background: #ffffff !important;
+  }
+
+  th.mat-mdc-header-cell {
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #617082;
+    background: #f8fbff !important;
+    border-bottom-color: rgba(15, 23, 42, 0.08);
+  }
+
+  td.mat-mdc-cell {
+    color: #243447;
+    border-bottom-color: rgba(15, 23, 42, 0.06);
+  }
+}
+
+/* Badges / chips de estado */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.22rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  background: #f3f4f6;
+  color: #374151;
+  white-space: nowrap;
+
+  &.REGISTRADO,
+  &.PENDIENTE {
+    background: #fff6e8;
+    color: #9b5d00;
+  }
+  &.EN_PROCESO {
+    background: #eaf2ff;
+    color: #1756a9;
+  }
+  &.RESPONDIDO,
+  &.ENVIADO,
+  &.ACTIVO {
+    background: #e6f6ec;
+    color: #157347;
+  }
+  &.CERRADO,
+  &.INACTIVO {
+    background: #f3f4f6;
+    color: #4b5563;
+  }
+  &.ANULADO,
+  &.ERROR,
+  &.vencido {
+    background: #ffecec;
+    color: #9f1c1c;
+  }
+}
+
+.center-box {
+  min-height: 60vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  text-align: center;
+  padding: 24px;
+}
+
+img,
+iframe,
+embed,
+video {
+  max-width: 100%;
+  height: auto;
+}

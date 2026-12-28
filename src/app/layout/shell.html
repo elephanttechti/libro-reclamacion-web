@@ -1,0 +1,123 @@
+﻿<mat-sidenav-container class="layout">
+  <mat-sidenav #nav [mode]="movil() ? 'over' : 'side'" [opened]="!movil()" class="sidebar">
+    <div class="brand">
+      <img class="brand-logo" src="/images/libro-reclamacion-logo.svg" alt="Libro de Reclamaciones" width="42" height="42" />
+      <span class="brand-name">Libro de Reclamaciones</span>
+    </div>
+
+    <p class="menu-title"></p>
+    <nav aria-label="Navegación principal" (click)="movil() && nav.close()">
+      @if (session.empresaId()) {
+        <a
+          class="sidebar-link"
+          routerLink="/panel"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          ariaCurrentWhenActive="page"
+        >
+          <mat-icon class="menu-icon" aria-hidden="true">dashboard</mat-icon>
+          <span>Resumen</span>
+        </a>
+        <a class="sidebar-link" routerLink="/panel/reclamos" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon class="menu-icon" aria-hidden="true">inbox</mat-icon>
+          <span>Reclamos</span>
+        </a>
+        <a class="sidebar-link" routerLink="/panel/empresas" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon class="menu-icon" aria-hidden="true">business</mat-icon>
+          <span>Empresas</span>
+        </a>
+        <a class="sidebar-link" routerLink="/panel/sucursales" routerLinkActive="active" ariaCurrentWhenActive="page">
+          <mat-icon class="menu-icon" aria-hidden="true">store</mat-icon>
+          <span>Sucursales</span>
+        </a>
+        @if (session.esAdmin()) {
+          <a class="sidebar-link" routerLink="/panel/usuarios" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <mat-icon class="menu-icon" aria-hidden="true">group</mat-icon>
+            <span>Usuarios</span>
+          </a>
+        }
+      }
+    </nav>
+  </mat-sidenav>
+
+  <mat-sidenav-content class="shell-page">
+    <mat-toolbar class="top-header">
+      @if (movil()) {
+        <button mat-icon-button type="button" (click)="nav.toggle()" aria-label="Abrir menú lateral" matTooltip="Abrir menú">
+          <mat-icon>menu</mat-icon>
+        </button>
+      }
+
+      <span class="toolbar-spacer"></span>
+
+      <!-- Empresa y Sucursal (estilo Store Admin) -->
+      @if (session.empresas().length > 0) {
+        <div class="header-context-selectors">
+          <button
+            type="button"
+            class="header-context-trigger header-context-trigger-primary"
+            [matMenuTriggerFor]="empresaMenu"
+            aria-label="Cambiar empresa"
+          >
+            <span class="header-context-value header-context-value-primary">{{ empresaNombre() }}</span>
+          </button>
+          <mat-menu #empresaMenu="matMenu" xPosition="before">
+            @for (e of session.empresas(); track e.Empresa.Id) {
+              <button mat-menu-item (click)="cambiarEmpresa(e.Empresa.Id)">
+                <mat-icon>{{ e.Empresa.Id === session.empresaId() ? 'check' : 'business' }}</mat-icon>
+                <span>{{ e.Empresa.NombreComercial || e.Empresa.RazonSocial }}</span>
+              </button>
+            }
+            <mat-divider></mat-divider>
+            <button mat-menu-item (click)="nuevaEmpresa()">
+              <mat-icon>add_business</mat-icon>
+              <span>Nueva empresa</span>
+            </button>
+          </mat-menu>
+
+          @if (session.sucursales().length > 0) {
+            <button
+              type="button"
+              class="header-context-trigger header-context-trigger-secondary"
+              [matMenuTriggerFor]="sucursalMenu"
+              aria-label="Cambiar sucursal"
+            >
+              <span class="header-context-value header-context-value-secondary">{{ sucursalNombre() }}</span>
+            </button>
+            <mat-menu #sucursalMenu="matMenu" xPosition="before">
+              @for (s of session.sucursales(); track s.Id) {
+                <button mat-menu-item (click)="cambiarSucursal(s.Id)">
+                  <mat-icon>{{ s.Id === session.sucursalId() ? 'check' : 'store' }}</mat-icon>
+                  <span>{{ s.Nombre }}</span>
+                </button>
+              }
+            </mat-menu>
+          }
+        </div>
+      }
+
+      <button type="button" [matMenuTriggerFor]="userMenu" class="user-avatar" aria-label="Mi cuenta" matTooltip="Mi cuenta">
+        <span class="avatar">{{ iniciales() }}</span>
+      </button>
+      <mat-menu #userMenu="matMenu">
+        <a mat-menu-item [href]="cuentaUrl" (click)="irACuenta($event)">
+          <mat-icon>manage_accounts</mat-icon>
+          <span>Administrar cuenta</span>
+        </a>
+        <mat-divider></mat-divider>
+        <button mat-menu-item (click)="salir()">
+          <mat-icon>logout</mat-icon>
+          <span>Cerrar sesión</span>
+        </button>
+      </mat-menu>
+    </mat-toolbar>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+
+    <footer class="site-footer">
+      <p>© ElephantTech {{ currentYear }}</p>
+    </footer>
+  </mat-sidenav-content>
+</mat-sidenav-container>
